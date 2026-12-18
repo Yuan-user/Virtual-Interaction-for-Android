@@ -12,6 +12,7 @@ object Prefs {
     private const val KEY_CUR = "current_text"
     private const val KEY_TRACKS = "tracks"
     private const val KEY_DENSITY = "density"
+    private const val KEY_THEME = "theme"
 
     val PRESET_TEXTS = listOf(
         "哈哈哈哈哈哈",
@@ -72,6 +73,12 @@ object Prefs {
     fun density(context: Context): Int = sp(context).getInt(KEY_DENSITY, 50)
     fun saveDensity(context: Context, value: Int) {
         sp(context).edit().putInt(KEY_DENSITY, value).apply()
+    }
+
+    /** 0 = 跟随系统, 1 = 深色, 2 = 浅色 */
+    fun themeMode(context: Context): Int = sp(context).getInt(KEY_THEME, 0)
+    fun saveThemeMode(context: Context, value: Int) {
+        sp(context).edit().putInt(KEY_THEME, value).apply()
     }
 
     fun currentText(context: Context): String = sp(context).getString(KEY_CUR, "") ?: ""

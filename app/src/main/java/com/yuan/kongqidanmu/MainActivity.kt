@@ -2,6 +2,7 @@ package com.yuan.kongqidanmu
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -25,8 +26,15 @@ class MainActivity : Activity() {
     private lateinit var textList: LinearLayout
     private lateinit var newText: EditText
     private lateinit var densityValue: TextView
+    private lateinit var themeButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val themeMode = Prefs.themeMode(this)
+        when (themeMode) {
+            1 -> setTheme(android.R.style.Theme_Material)
+            2 -> setTheme(android.R.style.Theme_Material_Light)
+            else -> setTheme(android.R.style.Theme_DeviceDefault_DayNight)
+        }
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
@@ -38,6 +46,8 @@ class MainActivity : Activity() {
         densityValue = findViewById(R.id.densityValue)
         textList = findViewById(R.id.textList)
         newText = findViewById(R.id.newText)
+        themeButton = findViewById(R.id.btnTheme)
+        themeButton.setOnClickListener { showThemeDialog() }
 
         findViewById<Button>(R.id.permOverlay).setOnClickListener {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
@@ -186,6 +196,32 @@ findViewById<Button>(R.id.permNotification).setOnClickListener {
         super.onResume()
         updatePermissionState()
         renderTextList()
+        themeButton.text = themeLabel(Prefs.themeMode(this))
+    }
+
+    private fun themeLabel(mode: Int): String = when (mode) {
+        1 -> "深色"
+        2 -> "浅色"
+        else -> "跟随系统"
+    }
+
+    private fun applyThemeMode(mode: Int) {
+        Prefs.saveThemeMode(this, mode)
+        recreate()
+    }
+
+    private fun showThemeDialog() {
+        val labels = arrayOf("跟随系统", "深色", "浅色")
+        val current = Prefs.themeMode(this)
+        AlertDialog.Builder(this)
+            .setTitle("选择主题")
+            .setSingleChoiceItems(labels, current) { dialog, which ->
+                dialog.dismiss()
+                if (which != Prefs.themeMode(this)) applyThemeMode(which)
+                else themeButton.text = themeLabel(which)
+            }
+            .setNegativeButton("取消", null)
+            .show()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
