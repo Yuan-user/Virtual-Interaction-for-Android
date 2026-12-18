@@ -251,10 +251,10 @@ class DanmuService : Service() {
     private fun createChannel() {
         val ch = NotificationChannel(
             CHANNEL_ID,
-            "空气弹幕",
+            "Virtual Interaction",
             NotificationManager.IMPORTANCE_LOW
         )
-        ch.description = "空气弹幕运行状态"
+        ch.description = "Virtual Interaction 运行状态"
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(ch)
     }
@@ -276,7 +276,7 @@ class DanmuService : Service() {
 
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_info_details)
-            .setContentTitle("空气弹幕运行中")
+            .setContentTitle("Virtual Interaction 运行中")
             .setContentText("点击打开，或点“关闭弹幕”停止")
             .setOngoing(true)
             .setContentIntent(openIntent)
