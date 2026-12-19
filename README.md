@@ -45,4 +45,4 @@ gradle assembleDebug
 
 ## License
 
-未指定。
+MIT License. 见 [LICENSE](LICENSE)。
