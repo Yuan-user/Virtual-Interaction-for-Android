@@ -27,15 +27,12 @@ class DanmuService : Service() {
     private lateinit var windowManager: WindowManager
     private var overlayView: FrameLayout? = null
     private val items = mutableListOf<Item>()
-    private var laneIndex = 0
     private var laneHeight = 0
     private var trackCount = 6
-    private var screenHeight = 0
     private var nextSpawnAt = 0L
     private var spawnGapMs = 260f
 
     private val handler = Handler(Looper.getMainLooper())
-    private var paused = false
     private var currentSpeed = 120f
 
     private class Item(val tv: TextView, var x: Float, var width: Float) {
@@ -44,28 +41,26 @@ class DanmuService : Service() {
 
     private val tick = object : Runnable {
         override fun run() {
-            if (!paused) {
-                val overlay = overlayView
-                if (overlay != null) {
-                    val width = overlay.width
-                    val dt = currentSpeed / 60f
-                    val iterator = items.iterator()
-                    while (iterator.hasNext()) {
-                        val item = iterator.next()
-                        item.x -= dt
-                        if (item.tv.width > 0) item.width = item.tv.width.toFloat()
-                        if (item.x + item.width < 0f) {
-                            overlay.removeView(item.tv)
-                            iterator.remove()
-                        } else {
-                            item.tv.translationX = item.x
-                        }
+            val overlay = overlayView
+            if (overlay != null) {
+                val width = overlay.width
+                val dt = currentSpeed / 60f
+                val iterator = items.iterator()
+                while (iterator.hasNext()) {
+                    val item = iterator.next()
+                    item.x -= dt
+                    if (item.tv.width > 0) item.width = item.tv.width.toFloat()
+                    if (item.x + item.width < 0f) {
+                        overlay.removeView(item.tv)
+                        iterator.remove()
+                    } else {
+                        item.tv.translationX = item.x
                     }
-                    val now = android.os.SystemClock.uptimeMillis()
-                    if (now >= nextSpawnAt) {
-                        if (fillLanes(width)) {
-                            nextSpawnAt = now + spawnGapMs.toLong()
-                        }
+                }
+                val now = android.os.SystemClock.uptimeMillis()
+                if (now >= nextSpawnAt) {
+                    if (fillLanes(width)) {
+                        nextSpawnAt = now + spawnGapMs.toLong()
                     }
                 }
             }
@@ -76,8 +71,6 @@ class DanmuService : Service() {
     override fun onCreate() {
         super.onCreate()
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        val dm = resources.displayMetrics
-        screenHeight = dm.heightPixels
         createChannel()
         startForeground(NOTIFICATION_ID, buildNotification())
         currentSpeed = Prefs.speed(this)
@@ -94,8 +87,6 @@ class DanmuService : Service() {
                 stopSelf()
                 return START_NOT_STICKY
             }
-            ACTION_PAUSE -> paused = true
-            ACTION_RESUME -> paused = false
             ACTION_REFRESH -> applySettings()
         }
         return START_STICKY
@@ -135,7 +126,6 @@ class DanmuService : Service() {
         windowManager.addView(frame, lp)
         overlayView = frame
         items.clear()
-        laneIndex = 0
     }
 
     private fun removeOverlay() {
@@ -243,9 +233,7 @@ class DanmuService : Service() {
     private fun pickRandomText(): String {
         val all = Prefs.readTexts(this)
         if (all.isEmpty()) return "..."
-        val next = all[Random.nextInt(all.size)]
-        Prefs.saveCurrentText(this, next)
-        return next
+        return all[Random.nextInt(all.size)]
     }
 
     private fun createChannel() {
@@ -291,8 +279,6 @@ class DanmuService : Service() {
         const val NOTIFICATION_ID = 1001
         const val ACTION_STOP = "com.yuan.kongqidanmu.STOP"
         const val ACTION_REFRESH = "com.yuan.kongqidanmu.REFRESH"
-        const val ACTION_PAUSE = "com.yuan.kongqidanmu.PAUSE"
-        const val ACTION_RESUME = "com.yuan.kongqidanmu.RESUME"
 
         fun start(context: Context) {
             val i = Intent(context, DanmuService::class.java)

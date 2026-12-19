@@ -9,7 +9,6 @@ object Prefs {
     private const val KEY_SIZE = "size"
     private const val KEY_SPEED = "speed"
     private const val KEY_ALPHA = "alpha"
-    private const val KEY_CUR = "current_text"
     private const val KEY_TRACKS = "tracks"
     private const val KEY_DENSITY = "density"
     private const val KEY_THEME = "theme"
@@ -584,8 +583,4 @@ object Prefs {
         sp(context).edit().putInt(KEY_THEME, value).apply()
     }
 
-    fun currentText(context: Context): String = sp(context).getString(KEY_CUR, "") ?: ""
-    fun saveCurrentText(context: Context, value: String) {
-        sp(context).edit().putString(KEY_CUR, value).apply()
-    }
 }
