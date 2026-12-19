@@ -76,6 +76,10 @@ findViewById<Button>(R.id.permNotification).setOnClickListener {
             addText()
         }
 
+        findViewById<Button>(R.id.btnImport).setOnClickListener {
+            pickImportFile()
+        }
+
         setupSliders()
         renderTextList()
     }
@@ -154,6 +158,55 @@ findViewById<Button>(R.id.permNotification).setOnClickListener {
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
             override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
         })
+    }
+
+    private fun pickImportFile() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/*"))
+        }
+        try {
+            startActivityForResult(intent, REQ_IMPORT)
+        } catch (e: Exception) {
+            Toast.makeText(this, "无法打开文件选择器", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_IMPORT || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        importTexts(uri)
+    }
+
+    private fun importTexts(uri: Uri) {
+        try {
+            val lines = contentResolver.openInputStream(uri)?.use { input ->
+                input.bufferedReader(Charsets.UTF_8).readLines()
+            } ?: return
+            val imported = lines.map { it.trim() }.filter { it.isNotEmpty() }
+            if (imported.isEmpty()) {
+                Toast.makeText(this, "文件里没有可用文案", Toast.LENGTH_SHORT).show()
+                return
+            }
+            val existing = Prefs.readTexts(this)
+            val merged = LinkedHashSet(existing)
+            var added = 0
+            for (line in imported) {
+                if (merged.add(line)) added++
+            }
+            if (added == 0) {
+                Toast.makeText(this, "文案都已存在，无需导入", Toast.LENGTH_SHORT).show()
+                return
+            }
+            Prefs.saveTexts(this, merged.toList())
+            renderTextList()
+            sendRefresh()
+            Toast.makeText(this, "已导入 $added 条文案", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "导入失败: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun addText() {
@@ -241,5 +294,9 @@ findViewById<Button>(R.id.permNotification).setOnClickListener {
 
     private fun sendRefresh() {
         DanmuService.refresh(this)
+    }
+
+    companion object {
+        private const val REQ_IMPORT = 2001
     }
 }

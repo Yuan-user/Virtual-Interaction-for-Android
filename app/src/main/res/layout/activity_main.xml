@@ -194,6 +194,13 @@
                 android:text="添加" />
         </LinearLayout>
 
+        <Button
+            android:id="@+id/btnImport"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="从文件导入文案（txt / 文本文件）" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
