@@ -1,20 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:padding="16dp">
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp">
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Virtual Interaction"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Virtual Interaction"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnSettings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="设置" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/permissionState"
@@ -50,7 +64,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="开启悬浮窗权限" />
-<Button
+
+        <Button
             android:id="@+id/permNotification"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -77,101 +92,6 @@
                 android:layout_weight="1"
                 android:text="关闭弹幕" />
         </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="字体大小"
-            android:textStyle="bold" />
-
-        <SeekBar
-            android:id="@+id/seekSize"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="40" />
-
-        <TextView
-            android:id="@+id/sizeValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="16sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="滚动速度"
-            android:textStyle="bold" />
-
-        <SeekBar
-            android:id="@+id/seekSpeed"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="90" />
-
-        <TextView
-            android:id="@+id/speedValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="120 px/s" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="透明度"
-            android:textStyle="bold" />
-
-        <SeekBar
-            android:id="@+id/seekAlpha"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="100" />
-
-        <TextView
-            android:id="@+id/alphaValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="100%" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="弹幕轨道数（越多越热闹）"
-            android:textStyle="bold" />
-
-        <SeekBar
-            android:id="@+id/seekTracks"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="11" />
-
-        <TextView
-            android:id="@+id/tracksValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="6 条" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="弹幕密度"
-            android:textStyle="bold" />
-
-        <SeekBar
-            android:id="@+id/seekDensity"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="100" />
-
-        <TextView
-            android:id="@+id/densityValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="50%" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -205,14 +125,28 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="我的文案（点击可删除）"
+            android:text="我的文案（长按可删除）"
             android:textStyle="bold" />
 
-        <LinearLayout
-            android:id="@+id/textList"
+        <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="4dp">
+
+            <LinearLayout
+                android:id="@+id/textList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
 
     </LinearLayout>
-</ScrollView>
+
+    <FrameLayout
+        android:id="@+id/settingsLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+</FrameLayout>
